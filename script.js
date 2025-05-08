@@ -3,6 +3,7 @@ let boopCount = 0;
 let snootCount = 0;
 let currentPrompt = '';
 let snootHistory = [];
+let userHasInteracted = false;
 
 // DOM Elements
 const snootImage = document.getElementById('snoot-image');
@@ -45,24 +46,44 @@ const randomSnootIdeas = [
 // Initialize the game
 function init() {
     // Set up event listeners
-    boopButton.addEventListener('click', boopSnoot);
-    snootImage.addEventListener('click', boopSnoot);
-    randomSnootButton.addEventListener('click', generateRandomSnoot);
-    generateCustomButton.addEventListener('click', generateCustomSnoot);
+    boopButton.addEventListener('click', () => {
+        userHasInteracted = true;
+        boopSnoot();
+    });
+    
+    snootImage.addEventListener('click', () => {
+        userHasInteracted = true;
+        boopSnoot();
+    });
+    
+    randomSnootButton.addEventListener('click', () => {
+        userHasInteracted = true;
+        generateRandomSnoot();
+    });
+    
+    generateCustomButton.addEventListener('click', () => {
+        userHasInteracted = true;
+        generateCustomSnoot();
+    });
+    
     customPromptInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') generateCustomSnoot();
+        if (e.key === 'Enter') {
+            userHasInteracted = true;
+            generateCustomSnoot();
+        }
     });
     
     // Set up suggestion chips
     suggestionChips.forEach(chip => {
         chip.addEventListener('click', () => {
+            userHasInteracted = true;
             customPromptInput.value = chip.textContent;
             generateCustomSnoot();
         });
     });
     
-    // Generate the first random snoot
-    generateRandomSnoot();
+    // Instead of automatically generating a snoot, just show the placeholder
+    // and wait for user interaction
 }
 
 // Function to boop the snoot
@@ -70,9 +91,11 @@ function boopSnoot() {
     boopCount++;
     boopCountDisplay.textContent = boopCount;
     
-    // Play boop sound
-    boopSound.currentTime = 0;
-    boopSound.play();
+    // Play boop sound only if the user has interacted
+    if (userHasInteracted) {
+        boopSound.currentTime = 0;
+        boopSound.play().catch(e => console.log("Sound playback error:", e));
+    }
     
     // Show visual feedback
     const rect = snootImage.getBoundingClientRect();
@@ -145,9 +168,11 @@ async function generateSnoot(prompt) {
         snootCount++;
         snootCountDisplay.textContent = snootCount;
         
-        // Play new snoot sound
-        newSnootSound.currentTime = 0;
-        newSnootSound.play();
+        // Play new snoot sound only if the user has interacted
+        if (userHasInteracted) {
+            newSnootSound.currentTime = 0;
+            newSnootSound.play().catch(e => console.log("Sound playback error:", e));
+        }
         
         // Add to history
         addToHistory(result.url, prompt);
@@ -225,4 +250,3 @@ function showAchievement(message) {
 
 // Initialize when the page loads
 window.addEventListener('load', init);
-

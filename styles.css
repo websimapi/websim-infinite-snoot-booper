@@ -271,6 +271,14 @@ input[type="text"]:focus {
     object-fit: cover;
 }
 
+.empty-history-message {
+    color: #888;
+    font-style: italic;
+    text-align: center;
+    width: 100%;
+    padding: 20px;
+}
+
 #loading-indicator {
     position: absolute;
     top: 0;
@@ -334,4 +342,3 @@ footer {
         height: 100px;
     }
 }
-
