@@ -4,6 +4,7 @@ let snootCount = 0;
 let currentPrompt = '';
 let snootHistory = [];
 let userHasInteracted = false;
+let loadingTimeoutId = null;
 
 // DOM Elements
 const snootImage = document.getElementById('snoot-image');
@@ -153,15 +154,15 @@ async function generateSnoot(prompt) {
     randomSnootButton.disabled = true;
     generateCustomButton.disabled = true;
     
+    // Clear any existing safety timeout
+    if (loadingTimeoutId) {
+        clearTimeout(loadingTimeoutId);
+    }
+    
     // Add safety timeout to ensure loading indicator is eventually hidden
-    const safetyTimeout = setTimeout(() => {
-        if (!loadingIndicator.classList.contains('hidden')) {
-            console.log("Safety timeout triggered: forcing loading indicator to hide");
-            loadingIndicator.classList.add('hidden');
-            boopButton.disabled = false;
-            randomSnootButton.disabled = false;
-            generateCustomButton.disabled = false;
-        }
+    loadingTimeoutId = setTimeout(() => {
+        console.log("Safety timeout triggered: forcing loading indicator to hide");
+        hideLoadingIndicator();
     }, 10000); // 10 second safety timeout
     
     try {
@@ -175,11 +176,15 @@ async function generateSnoot(prompt) {
         });
         
         // Update the snoot image
-        snootImage.src = result.url;
+        const newImage = new Image();
+        newImage.src = result.url;
         
         // Make sure the image is fully loaded before hiding the loading indicator
-        snootImage.onload = () => {
-            loadingIndicator.classList.add('hidden');
+        newImage.onload = () => {
+            snootImage.src = result.url;
+            
+            // Hide loading and update stats
+            hideLoadingIndicator();
             snootCount++;
             snootCountDisplay.textContent = snootCount;
             
@@ -191,39 +196,47 @@ async function generateSnoot(prompt) {
             
             // Add to history
             addToHistory(result.url, prompt);
-            
-            // Clear the safety timeout since we've properly loaded
-            clearTimeout(safetyTimeout);
-            
-            // Re-enable buttons
-            boopButton.disabled = false;
-            randomSnootButton.disabled = false;
-            generateCustomButton.disabled = false;
         };
         
         // Add error handler for image loading
-        snootImage.onerror = () => {
+        newImage.onerror = () => {
             console.error("Failed to load snoot image");
-            loadingIndicator.classList.add('hidden');
-            clearTimeout(safetyTimeout);
-            
-            // Re-enable buttons
-            boopButton.disabled = false;
-            randomSnootButton.disabled = false;
-            generateCustomButton.disabled = false;
+            hideLoadingIndicator();
+            alert("Failed to load the image. Please try again.");
         };
+        
+        // Additional safety - if neither onload nor onerror fires within 5 seconds of getting URL
+        setTimeout(() => {
+            if (!loadingIndicator.classList.contains('hidden')) {
+                console.log("Image event timeout: forcing loading indicator to hide");
+                snootImage.src = result.url;
+                hideLoadingIndicator();
+                
+                // Still add to history and update count
+                snootCount++;
+                snootCountDisplay.textContent = snootCount;
+                addToHistory(result.url, prompt);
+            }
+        }, 5000);
         
     } catch (error) {
         console.error("Error generating snoot:", error);
         alert("Oops! There was an error generating your snoot. Please try again.");
-        
-        // Ensure loading indicator is hidden and buttons re-enabled
-        loadingIndicator.classList.add('hidden');
-        clearTimeout(safetyTimeout);
-        
-        boopButton.disabled = false;
-        randomSnootButton.disabled = false;
-        generateCustomButton.disabled = false;
+        hideLoadingIndicator();
+    }
+}
+
+// Helper function to hide loading indicator and re-enable buttons
+function hideLoadingIndicator() {
+    loadingIndicator.classList.add('hidden');
+    boopButton.disabled = false;
+    randomSnootButton.disabled = false;
+    generateCustomButton.disabled = false;
+    
+    // Clear the safety timeout if it exists
+    if (loadingTimeoutId) {
+        clearTimeout(loadingTimeoutId);
+        loadingTimeoutId = null;
     }
 }
 
