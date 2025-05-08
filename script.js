@@ -153,6 +153,17 @@ async function generateSnoot(prompt) {
     randomSnootButton.disabled = true;
     generateCustomButton.disabled = true;
     
+    // Add safety timeout to ensure loading indicator is eventually hidden
+    const safetyTimeout = setTimeout(() => {
+        if (!loadingIndicator.classList.contains('hidden')) {
+            console.log("Safety timeout triggered: forcing loading indicator to hide");
+            loadingIndicator.classList.add('hidden');
+            boopButton.disabled = false;
+            randomSnootButton.disabled = false;
+            generateCustomButton.disabled = false;
+        }
+    }, 10000); // 10 second safety timeout
+    
     try {
         currentPrompt = prompt;
         const fullPrompt = `Close-up of a cute ${prompt}, focused on the nose/snoot area, cartoon style, adorable, colorful, happy`;
@@ -165,24 +176,51 @@ async function generateSnoot(prompt) {
         
         // Update the snoot image
         snootImage.src = result.url;
-        snootCount++;
-        snootCountDisplay.textContent = snootCount;
         
-        // Play new snoot sound only if the user has interacted
-        if (userHasInteracted) {
-            newSnootSound.currentTime = 0;
-            newSnootSound.play().catch(e => console.log("Sound playback error:", e));
-        }
+        // Make sure the image is fully loaded before hiding the loading indicator
+        snootImage.onload = () => {
+            loadingIndicator.classList.add('hidden');
+            snootCount++;
+            snootCountDisplay.textContent = snootCount;
+            
+            // Play new snoot sound only if the user has interacted
+            if (userHasInteracted) {
+                newSnootSound.currentTime = 0;
+                newSnootSound.play().catch(e => console.log("Sound playback error:", e));
+            }
+            
+            // Add to history
+            addToHistory(result.url, prompt);
+            
+            // Clear the safety timeout since we've properly loaded
+            clearTimeout(safetyTimeout);
+            
+            // Re-enable buttons
+            boopButton.disabled = false;
+            randomSnootButton.disabled = false;
+            generateCustomButton.disabled = false;
+        };
         
-        // Add to history
-        addToHistory(result.url, prompt);
+        // Add error handler for image loading
+        snootImage.onerror = () => {
+            console.error("Failed to load snoot image");
+            loadingIndicator.classList.add('hidden');
+            clearTimeout(safetyTimeout);
+            
+            // Re-enable buttons
+            boopButton.disabled = false;
+            randomSnootButton.disabled = false;
+            generateCustomButton.disabled = false;
+        };
         
     } catch (error) {
         console.error("Error generating snoot:", error);
         alert("Oops! There was an error generating your snoot. Please try again.");
-    } finally {
-        // Hide loading indicator
+        
+        // Ensure loading indicator is hidden and buttons re-enabled
         loadingIndicator.classList.add('hidden');
+        clearTimeout(safetyTimeout);
+        
         boopButton.disabled = false;
         randomSnootButton.disabled = false;
         generateCustomButton.disabled = false;
