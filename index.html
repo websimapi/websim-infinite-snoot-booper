@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Snoot Booper</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Infinite Snoot Booper</h1>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <span id="boop-count">0</span>
+                <span class="stat-label">Boops</span>
+            </div>
+            <div class="stat-box">
+                <span id="snoot-count">0</span>
+                <span class="stat-label">Snoots</span>
+            </div>
+        </div>
+
+        <div class="snoot-container">
+            <div id="loading-indicator" class="hidden">
+                <div class="spinner"></div>
+                <p>Generating your snoot...</p>
+            </div>
+            <div id="snoot-display">
+                <img id="snoot-image" src="placeholder_snoot.png" alt="A boopable snoot">
+                <div id="boop-marker" class="hidden">BOOP!</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="boop-button" class="btn primary-btn">BOOP THE SNOOT</button>
+        </div>
+
+        <div class="generator">
+            <div class="generator-controls">
+                <button id="random-snoot" class="btn secondary-btn">Generate Random Snoot</button>
+                <div class="divider">or</div>
+                <div class="custom-input">
+                    <input type="text" id="custom-prompt" placeholder="Describe your own snoot creature...">
+                    <button id="generate-custom" class="btn secondary-btn">Create</button>
+                </div>
+            </div>
+            <div id="suggestion-chips" class="suggestion-chips">
+                <span class="chip">Fluffy Dragon</span>
+                <span class="chip">Space Cat</span>
+                <span class="chip">Tiny Fox</span>
+                <span class="chip">Baby Yeti</span>
+                <span class="chip">Rainbow Unicorn</span>
+            </div>
+        </div>
+
+        <div class="history-container">
+            <h2>Snoot Collection</h2>
+            <div id="snoot-history" class="snoot-history">
+                <!-- Snoot history will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Made with ❤️ for snoot boopers everywhere</p>
+    </footer>
+
+    <script src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"9e400b447c4628d8","version":"2025.9.1","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"token":"4c6229722a6346bc8eb5cb0e5eae5d41","b":1}' crossorigin="anonymous"></script>
+</body>
+</html>
+

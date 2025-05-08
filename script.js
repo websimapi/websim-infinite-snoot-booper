@@ -1,0 +1,228 @@
+// Global variables to track game state
+let boopCount = 0;
+let snootCount = 0;
+let currentPrompt = '';
+let snootHistory = [];
+
+// DOM Elements
+const snootImage = document.getElementById('snoot-image');
+const boopButton = document.getElementById('boop-button');
+const randomSnootButton = document.getElementById('random-snoot');
+const generateCustomButton = document.getElementById('generate-custom');
+const customPromptInput = document.getElementById('custom-prompt');
+const boopCountDisplay = document.getElementById('boop-count');
+const snootCountDisplay = document.getElementById('snoot-count');
+const boopMarker = document.getElementById('boop-marker');
+const loadingIndicator = document.getElementById('loading-indicator');
+const snootHistoryContainer = document.getElementById('snoot-history');
+const suggestionChips = document.querySelectorAll('.chip');
+
+// Sound effects
+const boopSound = new Audio('boop_sound.mp3');
+const newSnootSound = new Audio('new_snoot.mp3');
+
+// Random snoot ideas
+const randomSnootIdeas = [
+    "Fluffy dragon with a big nose",
+    "Adorable space cat with whiskers",
+    "Sleepy fox with a tiny snoot",
+    "Baby sloth with a button nose",
+    "Rainbow unicorn with a sparkly nose",
+    "Tiny hedgehog with a wet nose",
+    "Blue alien with three snoots",
+    "Cloud puppy with a cotton candy nose",
+    "Curious otter with whiskers",
+    "Grumpy toad with a wide snoot",
+    "Curious raccoon with a striped nose",
+    "Magical bunny with a glowing nose",
+    "Friendly axolotl with a tiny snoot",
+    "Chubby hamster with twitchy nose",
+    "Baby elephant with a little trunk",
+    "Cartoon penguin with an orange beak",
+    "Cosmic wolf with a starry nose"
+];
+
+// Initialize the game
+function init() {
+    // Set up event listeners
+    boopButton.addEventListener('click', boopSnoot);
+    snootImage.addEventListener('click', boopSnoot);
+    randomSnootButton.addEventListener('click', generateRandomSnoot);
+    generateCustomButton.addEventListener('click', generateCustomSnoot);
+    customPromptInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') generateCustomSnoot();
+    });
+    
+    // Set up suggestion chips
+    suggestionChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            customPromptInput.value = chip.textContent;
+            generateCustomSnoot();
+        });
+    });
+    
+    // Generate the first random snoot
+    generateRandomSnoot();
+}
+
+// Function to boop the snoot
+function boopSnoot() {
+    boopCount++;
+    boopCountDisplay.textContent = boopCount;
+    
+    // Play boop sound
+    boopSound.currentTime = 0;
+    boopSound.play();
+    
+    // Show visual feedback
+    const rect = snootImage.getBoundingClientRect();
+    boopMarker.style.left = `${Math.random() * (rect.width - 80) + 40}px`;
+    boopMarker.style.top = `${Math.random() * (rect.height - 80) + 40}px`;
+    boopMarker.classList.remove('hidden');
+    
+    // Trigger animation restart
+    void boopMarker.offsetWidth;
+    boopMarker.style.animation = 'none';
+    setTimeout(() => {
+        boopMarker.style.animation = 'boop-animation 0.7s forwards';
+    }, 10);
+    
+    // Apply a quick "boop" animation to the image
+    snootImage.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        snootImage.style.transform = 'scale(1)';
+    }, 150);
+    
+    // Milestone achievements
+    if (boopCount % 10 === 0) {
+        showAchievement(`${boopCount} Boops!`);
+    }
+}
+
+// Generate a random snoot
+async function generateRandomSnoot() {
+    const randomPrompt = randomSnootIdeas[Math.floor(Math.random() * randomSnootIdeas.length)];
+    customPromptInput.value = randomPrompt;
+    await generateSnoot(randomPrompt);
+}
+
+// Generate a custom snoot based on user input
+async function generateCustomSnoot() {
+    const prompt = customPromptInput.value.trim();
+    if (prompt === '') {
+        customPromptInput.placeholder = 'Please enter a description...';
+        customPromptInput.classList.add('error');
+        setTimeout(() => {
+            customPromptInput.classList.remove('error');
+            customPromptInput.placeholder = 'Describe your own snoot creature...';
+        }, 2000);
+        return;
+    }
+    
+    await generateSnoot(prompt);
+}
+
+// Generate a snoot using AI
+async function generateSnoot(prompt) {
+    // Show loading indicator
+    loadingIndicator.classList.remove('hidden');
+    boopButton.disabled = true;
+    randomSnootButton.disabled = true;
+    generateCustomButton.disabled = true;
+    
+    try {
+        currentPrompt = prompt;
+        const fullPrompt = `Close-up of a cute ${prompt}, focused on the nose/snoot area, cartoon style, adorable, colorful, happy`;
+        
+        // Generate the image using AI
+        const result = await websim.imageGen({
+            prompt: fullPrompt,
+            aspect_ratio: "1:1",
+        });
+        
+        // Update the snoot image
+        snootImage.src = result.url;
+        snootCount++;
+        snootCountDisplay.textContent = snootCount;
+        
+        // Play new snoot sound
+        newSnootSound.currentTime = 0;
+        newSnootSound.play();
+        
+        // Add to history
+        addToHistory(result.url, prompt);
+        
+    } catch (error) {
+        console.error("Error generating snoot:", error);
+        alert("Oops! There was an error generating your snoot. Please try again.");
+    } finally {
+        // Hide loading indicator
+        loadingIndicator.classList.add('hidden');
+        boopButton.disabled = false;
+        randomSnootButton.disabled = false;
+        generateCustomButton.disabled = false;
+    }
+}
+
+// Add a snoot to the history
+function addToHistory(imageUrl, prompt) {
+    // Create history item
+    const historyItem = document.createElement('div');
+    historyItem.className = 'history-item';
+    historyItem.title = prompt;
+    
+    // Create image
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = prompt;
+    
+    // Add click event to restore this snoot
+    historyItem.addEventListener('click', () => {
+        snootImage.src = imageUrl;
+        currentPrompt = prompt;
+        customPromptInput.value = prompt;
+    });
+    
+    // Add to DOM
+    historyItem.appendChild(img);
+    snootHistoryContainer.prepend(historyItem);
+    
+    // Store in history array
+    snootHistory.push({
+        url: imageUrl,
+        prompt: prompt
+    });
+    
+    // Limit history items shown (keep the most recent 12)
+    if (snootHistoryContainer.children.length > 12) {
+        snootHistoryContainer.removeChild(snootHistoryContainer.lastChild);
+    }
+}
+
+// Show achievement message
+function showAchievement(message) {
+    const achievement = document.createElement('div');
+    achievement.className = 'achievement';
+    achievement.innerHTML = `
+        <div class="achievement-inner">
+            <span>🎉</span>
+            <p>${message}</p>
+        </div>
+    `;
+    document.body.appendChild(achievement);
+    
+    setTimeout(() => {
+        achievement.classList.add('show');
+    }, 100);
+    
+    setTimeout(() => {
+        achievement.classList.remove('show');
+        setTimeout(() => {
+            document.body.removeChild(achievement);
+        }, 500);
+    }, 3000);
+}
+
+// Initialize when the page loads
+window.addEventListener('load', init);
+
